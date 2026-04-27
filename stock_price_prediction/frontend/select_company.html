@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Select Company - Stock Prediction</title>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<!-- Shared Theme CSS -->
+<link rel="stylesheet" href="css/theme.css">
+
+<style>
+/* Page Specific Styles */
+.selection-container {
+    max-width: 550px;
+    margin: 60px auto;
+    background: var(--bg-card);
+    border-radius: 30px;
+    padding: 45px 40px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 20px 40px var(--shadow-color);
+    animation: scaleIn 0.6s ease-out;
+}
+
+.selection-container h2 {
+    font-size: 2em;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.selection-container h2 i {
+    color: var(--accent-blue);
+}
+
+.market-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--bg-secondary);
+    border-radius: 40px;
+    margin-bottom: 25px;
+    font-size: 0.9em;
+    border: 1px solid var(--border-color);
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    animation: pulseGlow 2s infinite;
+}
+
+.company-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 30px 0;
+}
+
+.stat-card {
+    background: var(--bg-secondary);
+    padding: 15px;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent-blue);
+}
+
+.stat-label {
+    color: var(--text-tertiary);
+    font-size: 0.8em;
+    margin-bottom: 5px;
+}
+
+.stat-value {
+    font-size: 1.3em;
+    font-weight: 700;
+}
+
+.select-wrapper {
+    margin: 25px 0;
+    text-align: left;
+}
+
+.select-wrapper label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+select {
+    width: 100%;
+    padding: 16px 20px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 2px solid var(--border-color);
+    border-radius: 16px;
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232f7be4' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 20px center;
+}
+
+select:hover, select:focus {
+    border-color: var(--accent-blue);
+    outline: none;
+}
+
+.btn-select {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent-blue), #1e40af);
+    color: white;
+    padding: 16px;
+    border: none;
+    border-radius: 16px;
+    font-size: 1.2em;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+    margin-top: 20px;
+}
+
+.btn-select:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(47, 123, 228, 0.4);
+}
+
+.recent-section {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.recent-title {
+    color: var(--text-tertiary);
+    font-size: 0.85em;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+}
+
+.recent-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+
+.recent-badge {
+    background: var(--bg-secondary);
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 0.9em;
+    cursor: pointer;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.recent-badge:hover {
+    background: var(--accent-blue);
+    color: white;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .selection-container {
+        margin: 30px 20px;
+        padding: 30px 25px;
+    }
+    
+    .company-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .selection-container h2 {
+        font-size: 1.6em;
+    }
+}
+
+@media (max-width: 480px) {
+    .selection-container {
+        padding: 20px;
+    }
+    
+    select {
+        padding: 14px 16px;
+        font-size: 1em;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>
+            <i class="fas fa-chart-line"></i>
+            Select Company for Analysis
+        </h1>
+        <div class="header-buttons">
+            <button class="theme-toggle-btn" onclick="toggleTheme()">
+                <i class="fas fa-moon" id="themeIcon"></i>
+                <span id="themeText">Dark Mode</span>
+            </button>
+            <button class="home-btn" onclick="goHome()">
+                <i class="fas fa-home"></i>
+                Home
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <div class="selection-container">
+        
+        <h2>
+            <i class="fas fa-building"></i>
+            Company Selection
+        </h2>
+        
+        <div class="market-status">
+            <span class="status-dot"></span>
+            <span>Market Open • NSE/BSE</span>
+        </div>
+        
+        <!-- Stats Cards -->
+        <div class="company-stats">
+            <div class="stat-card">
+                <div class="stat-label">Total Companies</div>
+                <div class="stat-value">10</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Sectors</div>
+                <div class="stat-value">6</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Market Cap Range</div>
+                <div class="stat-value">₹2L - ₹18L Cr</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Live Data</div>
+                <div class="stat-value" style="color: var(--accent-green);">✓ Active</div>
+            </div>
+        </div>
+        
+        <!-- Company Dropdown -->
+        <div class="select-wrapper">
+            <label><i class="fas fa-chart-simple"></i> Select Company</label>
+            <select id="companySelect">
+                <option value="" disabled selected>-- Select a Company --</option>
+                <option value="RELIANCE.NS">🏭 Reliance Industries</option>
+                <option value="TCS.NS">💻 Tata Consultancy Services</option>
+                <option value="INFY.NS">📊 Infosys</option>
+                <option value="HDFCBANK.NS">🏦 HDFC Bank</option>
+                <option value="ICICIBANK.NS">🏦 ICICI Bank</option>
+                <option value="SBIN.NS">🏦 State Bank of India</option>
+                <option value="ITC.NS">📦 ITC Limited</option>
+                <option value="LT.NS">🏗️ Larsen & Toubro</option>
+                <option value="HINDUNILVR.NS">🧴 Hindustan Unilever</option>
+                <option value="BAJFINANCE.NS">💰 Bajaj Finance</option>
+            </select>
+        </div>
+        
+        <button class="btn-select" onclick="goToCompanyData()">
+            <span>View Company Data</span>
+            <i class="fas fa-arrow-right"></i>
+        </button>
+        
+        <!-- Recent Companies -->
+        <div class="recent-section">
+            <div class="recent-title">
+                <i class="fas fa-history"></i> Recently Viewed
+            </div>
+            <div class="recent-badges" id="recentBadges">
+                <div class="recent-badge" style="opacity:0.6;"><i class="far fa-clock"></i> No recent companies</div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+
+// ============================================
+// THEME MANAGEMENT
+// ============================================
+
+function setTheme(theme) {
+    document.body.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    
+    const themeIcon = document.querySelector('#themeIcon');
+    const themeText = document.querySelector('#themeText');
+    
+    if (theme === 'dark') {
+        themeIcon.className = 'fas fa-sun';
+        themeText.textContent = 'Light Mode';
+    } else {
+        themeIcon.className = 'fas fa-moon';
+        themeText.textContent = 'Dark Mode';
+    }
+}
+
+function toggleTheme() {
+    const currentTheme = document.body.getAttribute('data-theme') || 'light';
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    setTheme(newTheme);
+}
+
+function loadTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    setTheme(savedTheme);
+}
+
+// ============================================
+// RECENT COMPANIES
+// ============================================
+
+function saveToRecent(companyValue, companyName) {
+    let recent = JSON.parse(localStorage.getItem('recentCompanies') || '[]');
+    recent = recent.filter(c => c.value !== companyValue);
+    recent.unshift({ value: companyValue, name: companyName, timestamp: new Date().toISOString() });
+    recent = recent.slice(0, 5);
+    localStorage.setItem('recentCompanies', JSON.stringify(recent));
+    displayRecentCompanies();
+}
+
+function displayRecentCompanies() {
+    const recent = JSON.parse(localStorage.getItem('recentCompanies') || '[]');
+    const container = document.getElementById('recentBadges');
+    
+    if (recent.length === 0) {
+        container.innerHTML = '<div class="recent-badge" style="opacity:0.6;"><i class="far fa-clock"></i> No recent companies</div>';
+        return;
+    }
+    
+    container.innerHTML = recent.map(company => `
+        <div class="recent-badge" onclick="selectRecentCompany('${company.value}', '${company.name}')">
+            <i class="fas fa-history"></i> ${company.name}
+        </div>
+    `).join('');
+}
+
+function selectRecentCompany(companyValue, companyName) {
+    const select = document.getElementById('companySelect');
+    for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === companyValue) {
+            select.selectedIndex = i;
+            break;
+        }
+    }
+    showNotification(`Loading ${companyName}...`, 'success');
+    setTimeout(() => {
+        localStorage.setItem("selectedCompany", companyValue);
+        localStorage.setItem("selectedCompanyName", companyName);
+        window.location.href = "company_data.html";
+    }, 300);
+}
+
+// ============================================
+// NAVIGATION
+// ============================================
+
+function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.innerHTML = `<i class="fas ${type === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i>${message}`;
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 2000);
+}
+
+function goToCompanyData() {
+    const select = document.getElementById('companySelect');
+    const company = select.value;
+    
+    if (!company) {
+        showNotification("Please select a company", "error");
+        return;
+    }
+    
+    const selectedText = select.options[select.selectedIndex].text;
+    const companyName = selectedText.replace(/[🏭💻📊🏦📦🏗️🧴💰]/g, '').trim();
+    
+    localStorage.setItem("selectedCompany", company);
+    localStorage.setItem("selectedCompanyName", companyName);
+    saveToRecent(company, companyName);
+    showNotification(`Loading ${companyName} data...`, 'success');
+    
+    setTimeout(() => {
+        window.location.href = "company_data.html";
+    }, 300);
+}
+
+function goHome() {
+    window.location.href = "main.html";
+}
+
+// ============================================
+// INITIALIZATION
+// ============================================
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadTheme();
+    displayRecentCompanies();
+});
+
+</script>
+</body>
+</html>

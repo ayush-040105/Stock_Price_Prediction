@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prediction Options - Stock Prediction</title>
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<!-- Shared Theme CSS -->
+<link rel="stylesheet" href="css/theme.css">
+
+<style>
+/* Additional styles for prediction options */
+.options-container {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    margin: 30px 0;
+}
+
+.option-card {
+    background: var(--bg-card);
+    border-radius: 24px;
+    padding: 30px;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+    animation: fadeIn 0.6s ease-out;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.option-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent-blue);
+    box-shadow: 0 12px 30px var(--shadow-color);
+}
+
+.option-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+.option-card:hover::before {
+    transform: scaleX(1);
+}
+
+.option-icon {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, rgba(47, 123, 228, 0.1), rgba(139, 92, 246, 0.1));
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    border: 1px solid var(--accent-blue);
+}
+
+.option-icon i {
+    font-size: 2em;
+    color: var(--accent-blue);
+}
+
+.option-card h3 {
+    font-size: 1.5em;
+    margin-bottom: 10px;
+    color: var(--text-primary);
+}
+
+.option-card p {
+    color: var(--text-tertiary);
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.option-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.feature-tag {
+    background: var(--bg-secondary);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.8em;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-option {
+    background: linear-gradient(135deg, var(--accent-blue), #1e40af);
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 40px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+}
+
+.btn-option:hover {
+    transform: translateX(5px);
+    box-shadow: 0 5px 20px rgba(47, 123, 228, 0.4);
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 20px 0;
+    color: var(--text-tertiary);
+}
+
+.divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+}
+
+.input-group {
+    margin: 20px 0;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 14px 18px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border: 2px solid var(--border-color);
+    border-radius: 16px;
+    font-size: 1.1em;
+    transition: all 0.3s ease;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+}
+
+.range-indicator {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    color: var(--text-tertiary);
+    font-size: 0.8em;
+}
+
+@media (max-width: 768px) {
+    .option-card {
+        padding: 20px;
+    }
+    
+    .option-icon {
+        width: 55px;
+        height: 55px;
+    }
+    
+    .option-icon i {
+        font-size: 1.5em;
+    }
+    
+    .option-card h3 {
+        font-size: 1.3em;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>
+            <i class="fas fa-robot"></i>
+            AI Stock Prediction
+        </h1>
+        <div class="header-buttons">
+            <button class="theme-toggle-btn" onclick="toggleTheme()">
+                <i class="fas fa-moon" id="themeIcon"></i>
+                <span id="themeText">Dark Mode</span>
+            </button>
+            <button class="home-btn" onclick="goHome()">
+                <i class="fas fa-home"></i>
+                Home
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    
+    <!-- Company Info Section -->
+    <div class="company-info" style="background: var(--bg-card); border-radius: 24px; padding: 20px; margin-bottom: 30px; border: 1px solid var(--border-color);">
+        <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+            <div style="width: 50px; height: 50px; background: linear-gradient(135deg, rgba(47,123,228,0.1), rgba(139,92,246,0.1)); border-radius: 16px; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-building" style="font-size: 1.5em; color: var(--accent-blue);"></i>
+            </div>
+            <div>
+                <div style="color: var(--text-tertiary); font-size: 0.85em;">Selected Company</div>
+                <div style="font-size: 1.3em; font-weight: 700;" id="companySymbol">RELIANCE.NS</div>
+            </div>
+            <div style="margin-left: auto;">
+                <button class="btn-option" style="background: var(--bg-secondary); color: var(--text-primary);" onclick="changeCompany()">
+                    <i class="fas fa-exchange-alt"></i> Change
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Prediction Options -->
+    <div class="options-container">
+        
+        <!-- Option 1: Next Day Prediction -->
+        <div class="option-card" onclick="nextDayPrediction()">
+            <div class="option-icon">
+                <i class="fas fa-calendar-day"></i>
+            </div>
+            <h3>Next Day Prediction</h3>
+            <p>Get AI-powered prediction for tomorrow's closing price based on historical patterns, technical indicators, and market trends.</p>
+            <div class="option-features">
+                <span class="feature-tag"><i class="fas fa-chart-line"></i> OHLC Values</span>
+                <span class="feature-tag"><i class="fas fa-heart"></i> Sentiment Analysis</span>
+                <span class="feature-tag"><i class="fas fa-chart-simple"></i> Trading Signal</span>
+            </div>
+            <button class="btn-option" onclick="event.stopPropagation(); nextDayPrediction()">
+                <span>Predict Next Day</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+        
+        <!-- Divider -->
+        <div class="divider">
+            <span class="divider-line"></span>
+            <i class="fas fa-clock"></i>
+            <span class="divider-line"></span>
+        </div>
+        
+        <!-- Option 2: Future Days Prediction -->
+        <div class="option-card">
+            <div class="option-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <h3>Multi-Day Forecast</h3>
+            <p>Predict stock prices for any timeframe within the next 14 days with our advanced AI model.</p>
+            <div class="option-features">
+                <span class="feature-tag"><i class="fas fa-chart-line"></i> 1-14 Days</span>
+                <span class="feature-tag"><i class="fas fa-chart-simple"></i> Trend Analysis</span>
+                <span class="feature-tag"><i class="fas fa-chart-line"></i> Price Chart</span>
+            </div>
+            
+            <div class="input-group" onclick="event.stopPropagation()">
+                <label><i class="fas fa-sliders-h"></i> Select Days (1-14)</label>
+                <input type="number" id="daysInput" placeholder="e.g., 7" min="1" max="14" value="7">
+                <div class="range-indicator">
+                    <span><i class="fas fa-chevron-left"></i> 1 day</span>
+                    <span>Max: 14 days <i class="fas fa-chevron-right"></i></span>
+                </div>
+            </div>
+            
+            <button class="btn-option" onclick="event.stopPropagation(); futurePrediction()">
+                <span>Generate Forecast</span>
+                <i class="fas fa-chart-line"></i>
+            </button>
+        </div>
+        
+        <!-- Divider -->
+        <div class="divider">
+            <span class="divider-line"></span>
+            <i class="fas fa-hourglass-half"></i>
+            <span class="divider-line"></span>
+        </div>
+        
+        <!-- Option 3: Hourly Prediction (NEW) -->
+        <div class="option-card" onclick="goToHourlyPrediction()">
+            <div class="option-icon">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+            <h3>Hourly Prediction <span style="font-size: 0.7em; background: var(--accent-green); padding: 2px 8px; border-radius: 20px; margin-left: 10px;">NEW</span></h3>
+            <p>Get detailed 6-hour ahead predictions with OHLC values, price trends, and interactive charts for intraday trading.</p>
+            <div class="option-features">
+                <span class="feature-tag"><i class="fas fa-chart-line"></i> Next 6 Hours</span>
+                <span class="feature-tag"><i class="fas fa-chart-simple"></i> OHLC Values</span>
+                <span class="feature-tag"><i class="fas fa-chart-line"></i> Trend Graph</span>
+                <span class="feature-tag"><i class="fas fa-table"></i> Detailed Table</span>
+            </div>
+            <button class="btn-option" onclick="event.stopPropagation(); goToHourlyPrediction()">
+                <span>Predict Hourly</span>
+                <i class="fas fa-clock"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Features Footer -->
+    <div style="margin-top: 30px; text-align: center; padding: 20px; background: var(--bg-card); border-radius: 20px; border: 1px solid var(--border-color);">
+        <div style="display: flex; justify-content: center; gap: 30px; flex-wrap: wrap;">
+            <div><i class="fas fa-microchip" style="color: var(--accent-blue);"></i> AI Model: CatBoost</div>
+            <div><i class="fas fa-chart-line" style="color: var(--accent-green);"></i> Accuracy: 85-94%</div>
+            <div><i class="fas fa-database" style="color: var(--accent-purple);"></i> Live Data: NSE/BSE</div>
+            <div><i class="fas fa-brain" style="color: var(--accent-yellow);"></i> Sentiment: FinBERT</div>
+        </div>
+    </div>
+    
+</div>
+
+<script>
+
+// Get company from localStorage
+const company = localStorage.getItem("selectedCompany");
+const companyName = localStorage.getItem("selectedCompanyName") || company;
+
+// Safety Check
+if(!company){
+    window.location.href = "select_company.html";
+}
+
+// Update company symbol
+document.getElementById("companySymbol").innerHTML = `${companyName || company} <span style="font-size: 0.8em; color: var(--text-tertiary);">(${company})</span>`;
+
+// ============================================
+// THEME MANAGEMENT
+// ============================================
+
+function setTheme(theme) {
+    document.body.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    
+    const themeIcon = document.querySelector('#themeIcon');
+    const themeText = document.querySelector('#themeText');
+    
+    if (theme === 'dark') {
+        themeIcon.className = 'fas fa-sun';
+        themeText.textContent = 'Light Mode';
+    } else {
+        themeIcon.className = 'fas fa-moon';
+        themeText.textContent = 'Dark Mode';
+    }
+}
+
+function toggleTheme() {
+    const currentTheme = document.body.getAttribute('data-theme') || 'light';
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    setTheme(newTheme);
+}
+
+function loadTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    setTheme(savedTheme);
+}
+
+// ============================================
+// PREDICTION FUNCTIONS
+// ============================================
+
+function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.innerHTML = `<i class="fas ${type === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i>${message}`;
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 2500);
+}
+
+function nextDayPrediction(){
+    localStorage.setItem("predictionType","nextDay");
+    localStorage.removeItem("daysAhead");
+    showNotification('Loading next day prediction...', 'success');
+    setTimeout(() => {
+        window.location.href = "prediction_result.html";
+    }, 300);
+}
+
+function futurePrediction(){
+    const days = document.getElementById("daysInput").value;
+    
+    if(!days || days.trim() === ''){
+        showNotification("Please enter number of days", "error");
+        return;
+    }
+    
+    const daysNum = parseInt(days);
+    
+    if(isNaN(daysNum) || daysNum < 1 || daysNum > 14){
+        showNotification("Please select between 1 and 14 days only", "error");
+        return;
+    }
+    
+    localStorage.setItem("predictionType","future");
+    localStorage.setItem("daysAhead", daysNum);
+    showNotification(`Generating ${daysNum}-day forecast...`, 'success');
+    setTimeout(() => {
+        window.location.href = "prediction_result.html";
+    }, 300);
+}
+
+function goToHourlyPrediction() {
+    showNotification('Loading hourly prediction page...', 'success');
+    setTimeout(() => {
+        window.location.href = "hourly_prediction.html";
+    }, 300);
+}
+
+function changeCompany(){
+    showNotification('Returning to company selection...', 'success');
+    setTimeout(() => {
+        window.location.href = "select_company.html";
+    }, 300);
+}
+
+function goHome(){
+    showNotification('Returning to dashboard...', 'success');
+    setTimeout(() => {
+        window.location.href = "main.html";
+    }, 300);
+}
+
+// Input validation
+document.getElementById('daysInput').addEventListener('change', function(e) {
+    let value = parseInt(this.value);
+    if (value < 1) this.value = 1;
+    if (value > 14) this.value = 14;
+});
+
+// Load theme on page load
+document.addEventListener('DOMContentLoaded', () => {
+    loadTheme();
+});
+
+</script>
+</body>
+</html>

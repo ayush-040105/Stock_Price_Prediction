@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prediction Result - Stock Prediction</title>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<!-- Shared Theme CSS -->
+<link rel="stylesheet" href="css/theme.css">
+
+<style>
+/* Additional Result Page Styles */
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.result-card {
+    background: var(--bg-card);
+    border-radius: 24px;
+    padding: 25px;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+    animation: fadeIn 0.6s ease-out;
+}
+
+.result-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent-blue);
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.card-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, rgba(47,123,228,0.1), rgba(139,92,246,0.1));
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-icon i {
+    font-size: 1.5em;
+    color: var(--accent-blue);
+}
+
+.card-header h3 {
+    color: var(--text-tertiary);
+    font-size: 0.9em;
+    margin-bottom: 4px;
+}
+
+.card-value {
+    font-size: 2em;
+    font-weight: 700;
+    font-family: 'Courier New', monospace;
+    color: var(--text-primary);
+}
+
+.signal-card {
+    text-align: center;
+    padding: 30px;
+}
+
+.signal-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+}
+
+.signal-buy { background: rgba(0,200,83,0.15); color: var(--accent-green); border: 2px solid var(--accent-green); }
+.signal-sell { background: rgba(255,59,92,0.15); color: var(--accent-red); border: 2px solid var(--accent-red); }
+.signal-hold { background: rgba(255,179,0,0.15); color: var(--accent-yellow); border: 2px solid var(--accent-yellow); }
+.signal-strong-buy { background: rgba(0,230,118,0.15); color: #00e676; border: 2px solid #00e676; }
+.signal-strong-sell { background: rgba(255,23,68,0.15); color: #ff1744; border: 2px solid #ff1744; }
+
+.signal-text {
+    font-size: 1.8em;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.sentiment-meter {
+    margin: 15px 0;
+}
+
+.meter-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--bg-secondary);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-red), var(--accent-yellow), var(--accent-green));
+    border-radius: 4px;
+    transition: width 1s ease-out;
+}
+
+.volume-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.volume-item {
+    text-align: center;
+    padding: 8px;
+    background: var(--bg-secondary);
+    border-radius: 12px;
+}
+
+.volume-label {
+    font-size: 0.7em;
+    color: var(--text-tertiary);
+}
+
+.volume-value {
+    font-size: 1.1em;
+    font-weight: 700;
+}
+
+.holiday-warning {
+    background: rgba(255,179,0,0.1);
+    border-left: 4px solid var(--accent-yellow);
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 15px;
+}
+
+.holiday-warning i {
+    color: var(--accent-yellow);
+    margin-right: 8px;
+}
+
+.chart-container {
+    background: var(--bg-card);
+    border-radius: 24px;
+    padding: 25px;
+    margin: 30px 0;
+    border: 1px solid var(--border-color);
+}
+
+.chart-wrapper {
+    position: relative;
+    width: 100%;
+    height: 350px;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    .results-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .chart-wrapper {
+        height: 280px;
+    }
+    
+    .card-value {
+        font-size: 1.5em;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-content">
+        <h1>
+            <i class="fas fa-chart-line"></i>
+            AI Prediction Result
+        </h1>
+        <div class="header-buttons">
+            <button class="theme-toggle-btn" onclick="toggleTheme()">
+                <i class="fas fa-moon" id="themeIcon"></i>
+                <span id="themeText">Dark Mode</span>
+            </button>
+            <button class="home-btn" onclick="goHome()">
+                <i class="fas fa-home"></i>
+                Home
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    
+    <!-- Company Info -->
+    <div class="company-info" style="background: var(--bg-card); border-radius: 24px; padding: 20px; margin-bottom: 30px; border: 1px solid var(--border-color);">
+        <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+            <div style="width: 50px; height: 50px; background: linear-gradient(135deg, rgba(47,123,228,0.1), rgba(139,92,246,0.1)); border-radius: 16px; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-building" style="font-size: 1.5em; color: var(--accent-blue);"></i>
+            </div>
+            <div>
+                <div style="color: var(--text-tertiary); font-size: 0.85em;">Prediction for</div>
+                <div style="font-size: 1.3em; font-weight: 700;" id="companyTitle">Loading...</div>
+                <div style="font-size: 0.85em; color: var(--text-tertiary);" id="predictionType">Loading...</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Results Grid (Dynamic) -->
+    <div class="results-grid" id="resultsGrid">
+        <!-- Populated by JS -->
+    </div>
+    
+    <!-- Chart Container -->
+    <div class="chart-container" id="chartContainer" style="display: none;">
+        <h3 style="margin-bottom: 20px;"><i class="fas fa-chart-line"></i> Price Prediction Chart</h3>
+        <div class="chart-wrapper">
+            <canvas id="predictionChart"></canvas>
+        </div>
+    </div>
+    
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        <button class="btn btn-primary" onclick="backToOptions()">
+            <i class="fas fa-redo-alt"></i> New Prediction
+        </button>
+        <button class="btn btn-secondary" onclick="changeCompany()">
+            <i class="fas fa-exchange-alt"></i> Change Company
+        </button>
+        <button class="btn btn-secondary" onclick="goHome()">
+            <i class="fas fa-home"></i> Dashboard
+        </button>
+    </div>
+    
+</div>
+
+<script>
+let chartInstance = null;
+
+// Get data from localStorage
+const company = localStorage.getItem("selectedCompany");
+const companyName = localStorage.getItem("selectedCompanyName") || company;
+const predictionType = localStorage.getItem("predictionType");
+const daysAhead = localStorage.getItem("daysAhead");
+
+const API_BASE = "http://127.0.0.1:8000/api";
+
+// ============================================
+// THEME MANAGEMENT
+// ============================================
+
+function setTheme(theme) {
+    document.body.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+    
+    const themeIcon = document.querySelector('#themeIcon');
+    const themeText = document.querySelector('#themeText');
+    
+    if (theme === 'dark') {
+        themeIcon.className = 'fas fa-sun';
+        themeText.textContent = 'Light Mode';
+    } else {
+        themeIcon.className = 'fas fa-moon';
+        themeText.textContent = 'Dark Mode';
+    }
+    
+    if (chartInstance) updateChartTheme();
+}
+
+function toggleTheme() {
+    const currentTheme = document.body.getAttribute('data-theme') || 'light';
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    setTheme(newTheme);
+}
+
+function loadTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    setTheme(savedTheme);
+}
+
+function updateChartTheme() {
+    if (!chartInstance) return;
+    const isDark = document.body.getAttribute('data-theme') === 'dark';
+    chartInstance.options.scales.y.ticks.color = isDark ? '#8b95a1' : '#475569';
+    chartInstance.options.scales.x.ticks.color = isDark ? '#8b95a1' : '#475569';
+    chartInstance.update();
+}
+
+// ============================================
+// HELPER FUNCTIONS
+// ============================================
+
+function formatCurrency(value) {
+    return new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }).format(value);
+}
+
+function formatVolume(value) {
+    if (value >= 10000000) return (value/10000000).toFixed(2) + ' Cr';
+    if (value >= 100000) return (value/100000).toFixed(2) + ' L';
+    if (value >= 1000) return (value/1000).toFixed(2) + ' K';
+    return value.toString();
+}
+
+function getSignalClass(signal) {
+    const s = signal.toLowerCase();
+    if (s.includes('strong buy')) return 'signal-strong-buy';
+    if (s.includes('buy')) return 'signal-buy';
+    if (s.includes('strong sell')) return 'signal-strong-sell';
+    if (s.includes('sell')) return 'signal-sell';
+    return 'signal-hold';
+}
+
+// ============================================
+// GET MARKET HOLIDAYS
+// ============================================
+
+function getMarketHolidays() {
+    // Static market holidays for 2024-2025
+    const holidays = [
+        { date: "2024-01-26", name: "Republic Day" },
+        { date: "2024-03-08", name: "Mahashivratri" },
+        { date: "2024-03-25", name: "Holi" },
+        { date: "2024-08-15", name: "Independence Day" },
+        { date: "2024-10-02", name: "Gandhi Jayanti" },
+        { date: "2024-11-01", name: "Diwali" },
+        { date: "2024-12-25", name: "Christmas" },
+        { date: "2025-01-26", name: "Republic Day" },
+        { date: "2025-08-15", name: "Independence Day" },
+        { date: "2025-10-20", name: "Diwali" },
+        { date: "2025-12-25", name: "Christmas" }
+    ];
+    
+    const today = new Date().toISOString().split('T')[0];
+    const upcoming = holidays.filter(h => h.date > today).slice(0, 3);
+    return upcoming;
+}
+
+// ============================================
+// GENERATE RESULT DATA (SIMULATED - Replace with API call)
+// ============================================
+
+function generateResultData() {
+    const basePrices = {
+        'RELIANCE.NS': 2500, 'TCS.NS': 3800, 'INFY.NS': 1600,
+        'HDFCBANK.NS': 1650, 'ICICIBANK.NS': 1100, 'SBIN.NS': 750,
+        'ITC.NS': 450, 'LT.NS': 3200, 'HINDUNILVR.NS': 2600, 'BAJFINANCE.NS': 7000
+    };
+    
+    const basePrice = basePrices[company] || 2000;
+    const trend = (Math.random() - 0.5) * 100;
+    const predictedClose = basePrice + trend;
+    const predictedOpen = basePrice + (trend * 0.3);
+    
+    const sentimentScore = (Math.random() - 0.5) * 2;
+    const sentimentLabel = sentimentScore > 0.3 ? 'Bullish' : (sentimentScore < -0.3 ? 'Bearish' : 'Neutral');
+    
+    let finalSignal = 'HOLD';
+    if (trend > 30 && sentimentScore > 0.3) finalSignal = 'STRONG BUY';
+    else if (trend > 15 && sentimentScore > 0) finalSignal = 'BUY';
+    else if (trend < -30 && sentimentScore < -0.3) finalSignal = 'STRONG SELL';
+    else if (trend < -15 && sentimentScore < 0) finalSignal = 'SELL';
+    
+    const avgVolume = Math.floor(Math.random() * 5000000) + 1000000;
+    
+    return {
+        predicted_open: predictedOpen,
+        predicted_high: predictedOpen + 30,
+        predicted_low: predictedOpen - 25,
+        predicted_close: predictedClose,
+        prediction_date: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+        sentiment_score: sentimentScore,
+        sentiment_label: sentimentLabel,
+        final_signal: finalSignal,
+        estimated_volume: {
+            avg_volume: avgVolume,
+            estimated_buy: Math.floor(avgVolume * 0.55),
+            estimated_sell: Math.floor(avgVolume * 0.45),
+            formatted: formatVolume(avgVolume)
+        },
+        price_change_percent: ((predictedClose - basePrice) / basePrice * 100).toFixed(2)
+    };
+}
+
+// ============================================
+// DISPLAY RESULTS
+// ============================================
+
+function displayResults(data) {
+    const grid = document.getElementById('resultsGrid');
+    const sentimentPercent = ((data.sentiment_score + 1) / 2) * 100;
+    const upcomingHolidays = getMarketHolidays();
+    const isHoliday = upcomingHolidays.some(h => h.date === data.prediction_date);
+    
+    grid.innerHTML = `
+        <!-- Predicted Open -->
+        <div class="result-card">
+            <div class="card-header">
+                <div class="card-icon"><i class="fas fa-sun"></i></div>
+                <div><h3>Predicted Open</h3></div>
+            </div>
+            <div class="card-value">${formatCurrency(data.predicted_open)}</div>
+            <div style="font-size:0.85em; color:var(--text-tertiary);">${data.prediction_date}</div>
+        </div>
+        
+        <!-- Predicted Close -->
+        <div class="result-card">
+            <div class="card-header">
+                <div class="card-icon"><i class="fas fa-moon"></i></div>
+                <div><h3>Predicted Close</h3></div>
+            </div>
+            <div class="card-value">${formatCurrency(data.predicted_close)}</div>
+            <div style="font-size:0.85em; color:var(--text-tertiary);">Change: ${data.price_change_percent > 0 ? '+' : ''}${data.price_change_percent}%</div>
+        </div>
+        
+        <!-- Sentiment -->
+        <div class="result-card">
+            <div class="card-header">
+                <div class="card-icon"><i class="fas fa-heart"></i></div>
+                <div><h3>Market Sentiment</h3></div>
+            </div>
+            <div class="sentiment-meter">
+                <div class="card-value" style="font-size:1.5em;">${data.sentiment_label}</div>
+                <div class="meter-bar"><div class="meter-fill" style="width: ${sentimentPercent}%"></div></div>
+                <div style="display:flex; justify-content:space-between; font-size:0.7em;">
+                    <span>Bearish</span><span>Neutral</span><span>Bullish</span>
+                </div>
+                <div style="margin-top:10px;">Score: ${data.sentiment_score.toFixed(3)}</div>
+            </div>
+        </div>
+        
+        <!-- Trading Signal -->
+        <div class="result-card signal-card">
+            <div class="signal-icon ${getSignalClass(data.final_signal)}">
+                <i class="fas ${data.final_signal.includes('BUY') ? 'fa-arrow-up' : (data.final_signal.includes('SELL') ? 'fa-arrow-down' : 'fa-minus')}"></i>
+            </div>
+            <div class="signal-text">${data.final_signal}</div>
+            <div class="signal-subtext">AI Trading Signal</div>
+        </div>
+        
+        <!-- Volume Analysis (NEW) -->
+        <div class="result-card">
+            <div class="card-header">
+                <div class="card-icon"><i class="fas fa-chart-bar"></i></div>
+                <div><h3>Volume Analysis</h3></div>
+            </div>
+            <div class="volume-stats">
+                <div class="volume-item">
+                    <div class="volume-label">Avg Volume (30d)</div>
+                    <div class="volume-value">${data.estimated_volume.formatted}</div>
+                </div>
+                <div class="volume-item">
+                    <div class="volume-label">Est. Buy Volume</div>
+                    <div class="volume-value" style="color: var(--accent-green);">${formatVolume(data.estimated_volume.estimated_buy)}</div>
+                </div>
+                <div class="volume-item">
+                    <div class="volume-label">Est. Sell Volume</div>
+                    <div class="volume-value" style="color: var(--accent-red);">${formatVolume(data.estimated_volume.estimated_sell)}</div>
+                </div>
+                <div class="volume-item">
+                    <div class="volume-label">Buy/Sell Ratio</div>
+                    <div class="volume-value">${(data.estimated_volume.estimated_buy / data.estimated_volume.estimated_sell).toFixed(2)}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Market Holidays (NEW) -->
+        <div class="result-card">
+            <div class="card-header">
+                <div class="card-icon"><i class="fas fa-calendar-alt"></i></div>
+                <div><h3>Market Holidays</h3></div>
+            </div>
+            ${isHoliday ? `<div class="holiday-warning"><i class="fas fa-exclamation-triangle"></i> <strong>Warning:</strong> ${data.prediction_date} is a market holiday!</div>` : ''}
+            <div style="margin-top: 10px;">
+                ${upcomingHolidays.length > 0 ? upcomingHolidays.map(h => `
+                    <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border-color);">
+                        <span>${h.date}</span><span>${h.name}</span>
+                    </div>
+                `).join('') : '<div>No upcoming holidays</div>'}
+            </div>
+        </div>
+    `;
+    
+    // Create chart
+    createChart(data);
+}
+
+// ============================================
+// CREATE CHART
+// ============================================
+
+function createChart(data) {
+    const ctx = document.getElementById('predictionChart').getContext('2d');
+    const isDark = document.body.getAttribute('data-theme') === 'dark';
+    
+    const labels = ['Today', 'Prediction Day'];
+    const prices = [data.predicted_open, data.predicted_close];
+    
+    if (chartInstance) chartInstance.destroy();
+    
+    chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Price (₹)',
+                data: prices,
+                borderColor: '#2f7be4',
+                backgroundColor: 'rgba(47,123,228,0.1)',
+                borderWidth: 3,
+                pointRadius: 6,
+                pointHoverRadius: 8,
+                pointBackgroundColor: '#2f7be4',
+                tension: 0.2,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => `${formatCurrency(ctx.parsed.y)}`
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    ticks: { color: isDark ? '#8b95a1' : '#475569', callback: (v) => '₹' + v.toFixed(0) },
+                    grid: { color: isDark ? '#2f354030' : '#e2e8f0' }
+                },
+                x: { ticks: { color: isDark ? '#8b95a1' : '#475569' }, grid: { display: false } }
+            }
+        }
+    });
+    
+    document.getElementById('chartContainer').style.display = 'block';
+}
+
+// ============================================
+// NAVIGATION
+// ============================================
+
+function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.innerHTML = `<i class="fas ${type === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i>${message}`;
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 2500);
+}
+
+function backToOptions() {
+    window.location.href = "prediction_options.html";
+}
+
+function changeCompany() {
+    window.location.href = "select_company.html";
+}
+
+function goHome() {
+    window.location.href = "main.html";
+}
+
+// ============================================
+// INITIALIZATION
+// ============================================
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadTheme();
+    
+    if (!company) {
+        window.location.href = "select_company.html";
+        return;
+    }
+    
+    document.getElementById('companyTitle').innerHTML = `${companyName || company}`;
+    document.getElementById('predictionType').innerHTML = predictionType === 'nextDay' ? '📅 Next Day Prediction' : `📆 ${daysAhead}-Day Forecast`;
+    
+    const resultData = generateResultData();
+    displayResults(resultData);
+    
+    showNotification('Prediction loaded successfully!', 'success');
+});
+
+</script>
+</body>
+</html>
